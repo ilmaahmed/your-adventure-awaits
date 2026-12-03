@@ -2,8 +2,6 @@
 
 A choose-your-path cave adventure game in Python. You wake up in a cave and have to make choices, manage your health, collect items and find the hidden treasure. There's also a secret ending for players who explore.
 
-![Gameplay screenshot](screenshots/gameplay.png)
-
 ## Features
 
 - Branching story with three endings (win, secret ending, game over)
@@ -67,7 +65,7 @@ To make a choice require an item, add it to `ITEM_REQUIREMENTS` in `story.py`. T
 
 ## History
 
-Started as a group project for CIS 3260 at Georgia State University (Ilma, Jeremy, Long). Extended afterwards with:
+Started as a group project for CIS 3260 at Georgia State University. Extended afterwards with:
 
 - Bug fixes (the Rusted Key, the bridge torch, item checks, repeated damage)
 - A new area: the crystal grotto, the guardian and the Ancient Amulet
