@@ -183,14 +183,16 @@ scenes = {
             "casts everything in pale green. Three tunnels lead out:\n"
             "  [1] A tunnel marked with a flame symbol — warm air drifts from it.\n"
             "  [2] A tunnel sealed with a rusted iron gate, padlock intact.\n"
-            "  [3] A tunnel from which you can hear distant, rhythmic drumming."
+            "  [3] A tunnel from which you can hear distant, rhythmic drumming.\n"
+            "You also notice a narrow crack in the wall, glowing a soft blue."
         ),
         "options": [
             "Enter the flame tunnel",
             "Try the locked gate tunnel",
-            "Follow the drumming"
+            "Follow the drumming",
+            "Squeeze through the glowing crack"
         ],
-        "next_scenes": ["flame_tunnel", "locked_gate", "drumming_tunnel"],
+        "next_scenes": ["flame_tunnel", "locked_gate", "drumming_tunnel", "crystal_grotto"],
         "damage": 0,
         "item": None
     },
@@ -205,9 +207,10 @@ scenes = {
         "options": [
             "Feel along the left wall into the warm tunnel",
             "Try to break the gate you can faintly hear rattling",
-            "Follow the distant drumming by sound alone"
+            "Follow the distant drumming by sound alone",
+            "Head toward a faint blue glow"
         ],
-        "next_scenes": ["flame_tunnel", "locked_gate", "drumming_tunnel"],
+        "next_scenes": ["flame_tunnel", "locked_gate", "drumming_tunnel", "crystal_grotto"],
         "damage": 5,
         "item": None
     },
@@ -343,6 +346,78 @@ scenes = {
         "item": None
     },
 
+    # ── CRYSTAL GROTTO BRANCH (expansion) ────────────────────────────────
+    "crystal_grotto": {
+        "text": (
+            "You squeeze through the crack into a grotto lined with blue crystals,\n"
+            "the same kind as the shard from the left tunnel. A still pool glows\n"
+            "in the center. Beside it, a stone statue of a robed figure holds out\n"
+            "a pedestal, and on the pedestal rests a silver amulet."
+        ),
+        "options": [
+            "Drink from the glowing pool",
+            "Lift the amulet from the pedestal",
+            "Go back to the underground chamber"
+        ],
+        "next_scenes": ["pool_drink", "guardian_awakens", "underground_chamber"],
+        "damage": 0,
+        "item": None
+    },
+
+    "pool_drink": {
+        "text": (
+            "The water is cold and tastes faintly of metal. Warmth spreads\n"
+            "through your chest, and your aches and bruises fade."
+        ),
+        "options": [
+            "Lift the amulet from the pedestal",
+            "Go back to the underground chamber"
+        ],
+        "next_scenes": ["guardian_awakens", "underground_chamber"],
+        "damage": -25,
+        "item": None
+    },
+
+    "guardian_awakens": {
+        "text": (
+            "The moment the amulet leaves the pedestal, the statue's eyes flare\n"
+            "blue. Stone grinds against stone as the guardian steps down and\n"
+            "turns its blank face toward you. The explorer's warning was right:\n"
+            "the guardian only sleeps."
+        ),
+        "options": [
+            "Raise your torch toward the guardian",
+            "Drop the amulet and run"
+        ],
+        "next_scenes": ["guardian_torch", "guardian_flee"],
+        "damage": 0,
+        "item": None
+    },
+
+    "guardian_torch": {
+        "text": (
+            "The torchlight washes over the guardian. It stops, then slowly\n"
+            "bows its head and closes your fingers around the amulet. Carved\n"
+            "on the back you read: 'For the one who opens the true door.'"
+        ),
+        "options": ["Return to the underground chamber"],
+        "next_scenes": ["underground_chamber"],
+        "damage": 0,
+        "item": "Ancient Amulet"
+    },
+
+    "guardian_flee": {
+        "text": (
+            "You drop the amulet and bolt. A stone fist clips your shoulder as\n"
+            "you dive back through the crack. Behind you, the guardian returns\n"
+            "to its pedestal and goes still again."
+        ),
+        "options": ["Catch your breath in the underground chamber"],
+        "next_scenes": ["underground_chamber"],
+        "damage": 25,
+        "item": None
+    },
+
     # ── ACT 3: The Vault Door ─────────────────────────────────────────────
     "vault_door": {
         "text": (
@@ -353,14 +428,16 @@ scenes = {
             "   I have water, but no fish swim in me. What am I?'\n\n"
             "  Lever 1 is labeled: COMPASS\n"
             "  Lever 2 is labeled: MAP\n"
-            "  Lever 3 is labeled: CLOCK"
+            "  Lever 3 is labeled: CLOCK\n\n"
+            "  Beside the levers is a small round hollow in the stone."
         ),
         "options": [
             "Pull Lever 1 — COMPASS",
             "Pull Lever 2 — MAP",
-            "Pull Lever 3 — CLOCK"
+            "Pull Lever 3 — CLOCK",
+            "Press something into the round hollow"
         ],
-        "next_scenes": ["vault_wrong", "vault_open", "vault_wrong"],
+        "next_scenes": ["vault_wrong", "vault_open", "vault_wrong", "secret_ending"],
         "damage": 0,
         "item": None
     },
@@ -393,6 +470,21 @@ scenes = {
         "item": "Treasure"
     },
 
+    "secret_ending": {
+        "text": (
+            "You press the Ancient Amulet into the hollow. It fits perfectly.\n"
+            "The levers sink into the wall, and instead of the vault door, the\n"
+            "floor itself opens onto a spiral stair lit with blue crystal.\n"
+            "At the bottom waits the real treasure room, untouched for centuries,\n"
+            "and a tunnel leading up to daylight. The guardian's words make sense\n"
+            "now: this was the true door."
+        ),
+        "options": [],
+        "next_scenes": [],
+        "damage": 0,
+        "item": "Guardian's Treasure"
+    },
+
     # ── GAME OVER ─────────────────────────────────────────────────────────
     "lose": {
         "text": "The cave claims another soul. Darkness closes in...",
@@ -422,9 +514,12 @@ def Retrieve_scene(scene):
     return scenes.get(scene, None)
 
 
+ENDINGS = ("vault_open", "secret_ending", "lose")
+
+
 def Is_ending(scene):
     """Returns True if the scene is a win or lose ending."""
-    return scene in ("vault_open", "lose")
+    return scene in ENDINGS
 
 
 def Retrieve_ending_message(scene):
@@ -433,6 +528,11 @@ def Retrieve_ending_message(scene):
         return (
             "Congratulations! You solved the riddle, claimed the treasure,\n"
             "and escaped the cave a legend. Well played!"
+        )
+    elif scene == "secret_ending":
+        return (
+            "SECRET ENDING! You found the guardian's amulet and opened the true\n"
+            "door. Very few adventurers ever see this room. Legendary!"
         )
     elif scene == "lose":
         return "Game Over. The cave wins this time. Better luck next run!"
@@ -467,6 +567,16 @@ ITEM_REQUIREMENTS = {
         "\n[!] You search your pockets — you don't have a Rusted Key!",
         False,
     ),
+    ("guardian_awakens", 0): (
+        "Torch",
+        "\n[!] You have no torch! You'll have to run.",
+        False,
+    ),
+    ("vault_door", 3): (
+        "Ancient Amulet",
+        "\n[!] You have nothing that fits the hollow.",
+        False,
+    ),
     ("drumming_tunnel", 0): (
         "Crystal Shard",
         "\n[!] You don't have a Crystal Shard to offer.",
@@ -495,3 +605,36 @@ def Check_item_requirement(scene, choice_index, inventory):
     if consumed:
         inventory.remove(item)
     return True, ""
+
+
+def Enter_scene(scene_name, health, inventory):
+    """
+    Moves the player into a scene: applies damage/healing, redirects to the
+    lose scene if health runs out, and picks up any items.
+    Returns (scene_name, scene_data, health, inventory).
+    scene_data is None if the scene doesn't exist.
+    """
+    scene_data = Retrieve_scene(scene_name)
+    if scene_data is None:
+        return scene_name, None, health, inventory
+
+    health = Apply_damage(health, scene_data["damage"])
+    if health <= 0:
+        scene_name = "lose"
+        scene_data = Retrieve_scene("lose")
+
+    inventory = Inventory_update(inventory, scene_data["item"])
+    return scene_name, scene_data, health, inventory
+
+
+# ==========================================
+# SCORING
+# ==========================================
+
+ENDING_POINTS = {"vault_open": 100, "secret_ending": 250, "lose": 0}
+POINTS_PER_ITEM = 10
+
+
+def Calculate_score(ending_scene, health, inventory):
+    """Score = points for the ending + health left + 10 per item collected."""
+    return ENDING_POINTS.get(ending_scene, 0) + health + POINTS_PER_ITEM * len(inventory)

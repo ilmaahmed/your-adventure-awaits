@@ -4,6 +4,7 @@
 # Written for Group 1 (Ilma, Jeremy, Long) - CIS 3260
 
 import story   # <-- pulls in all scene data and logic functions
+import scores  # <-- saves and loads the high score
 
 
 # ==========================================
@@ -38,6 +39,17 @@ def Display_stats(health, inventory):
     bar = "█" * filled + "░" * (20 - filled)
     print(f"\nHealth: [{bar}] {health}/100")
     Display_inventory(inventory)
+
+
+def Show_score(player_name, ending_scene, health, inventory):
+    """Prints the final score and saves it if it's a new high score."""
+    score = story.Calculate_score(ending_scene, health, inventory)
+    print(f"\nFinal score: {score}")
+    if scores.Save_if_high_score(player_name, score):
+        print("*** New high score! ***")
+    else:
+        best = scores.Load_high_score()
+        print(f"High score: {best['score']} by {best['name']}")
 
 
 # ==========================================
@@ -87,23 +99,14 @@ def Play_game(player_name):
     just_arrived  = True   # False when re-showing a scene after a blocked choice
 
     while True:
-        # 1. Retrieve scene data
-        scene_data = story.Retrieve_scene(current_scene)
+        # 1-4. Enter the scene: damage/healing, lose check, pick up items
+        if just_arrived:
+            current_scene, scene_data, health, inventory = story.Enter_scene(
+                current_scene, health, inventory
+            )
         if scene_data is None:
             print(f"\n[ERROR] Scene '{current_scene}' not found. Ending game.")
             break
-
-        if just_arrived:
-            # 2. Apply damage / healing from entering this scene
-            health = story.Apply_damage(health, scene_data["damage"])
-
-            # 3. If health hits 0 redirect to lose scene
-            if health <= 0:
-                current_scene = "lose"
-                scene_data    = story.Retrieve_scene("lose")
-
-            # 4. Pick up any item(s) in this scene
-            inventory = story.Inventory_update(inventory, scene_data["item"])
 
         # 5. Display stats and scene
         Display_stats(health, inventory)
@@ -112,6 +115,7 @@ def Play_game(player_name):
         # 6. Check for ending
         if story.Is_ending(current_scene):
             print("\n" + story.Retrieve_ending_message(current_scene))
+            Show_score(player_name, current_scene, health, inventory)
             break
 
         # 7. Get player choice
@@ -145,6 +149,10 @@ def Main():
     print("=" * 55)
 
     player_name = Retrieve_player_name()
+
+    best = scores.Load_high_score()
+    if best:
+        print(f"Current high score: {best['score']} by {best['name']}")
 
     print(f"\nYour Adventure Awaits, {player_name}.")
     print("=" * 55)
