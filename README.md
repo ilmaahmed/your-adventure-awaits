@@ -2,8 +2,6 @@
 
 A short text adventure game played in the terminal. You wake up in a cave and have to make choices, manage your health, collect items and find the hidden treasure.
 
-Started as a group project for CIS 3260 (Ilma, Jeremy, Long) and extended afterwards.
-
 ## How to play
 
 Requires Python 3. No extra packages needed.
